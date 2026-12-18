@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f2eb">
+    <meta name="description" content="Phục chế ảnh trực tuyến, tải ảnh JPEG Full HD.">
+    <title>Phục chế ảnh | Hồi Ảnh</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Hồi Ảnh - trang chủ">
+        <span class="brand-mark" aria-hidden="true">H</span>
+        <span>hồi ảnh<span class="brand-dot">.</span></span>
+      </a>
+      <span class="privacy-note"><span class="privacy-dot"></span>Ảnh được xử lý tạm thời</span>
+    </header>
+
+    <main>
+      <section class="intro">
+        <p class="eyebrow">LƯU GIỮ NHỮNG ĐIỀU QUÝ GIÁ</p>
+        <h1>Cho ảnh cũ<br><em>một lần nữa rực rỡ.</em></h1>
+        <p class="intro-copy">Giảm nhiễu, làm rõ chi tiết và phục chế ảnh của bạn. Tải ảnh JPEG Full HD về máy — không cần tạo tài khoản.</p>
+      </section>
+
+      <section class="workspace" aria-label="Công cụ phục chế ảnh">
+        <label class="api-label" for="api-url">Địa chỉ dịch vụ xử lý</label>
+        <div class="api-row">
+          <input id="api-url" type="url" autocomplete="url" placeholder="https://ten-dich-vu.onrender.com" aria-describedby="api-help">
+          <button id="save-api" class="button button-outline" type="button">Lưu địa chỉ</button>
+        </div>
+        <p id="api-help" class="help-text">Dán URL backend Render sau khi triển khai lần đầu. Địa chỉ chỉ được lưu trong trình duyệt này.</p>
+
+        <label id="drop-zone" class="drop-zone" for="file-input">
+          <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp,image/bmp,image/tiff" multiple>
+          <span class="upload-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v4A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <strong>Kéo ảnh vào đây</strong>
+          <span class="drop-caption">hoặc <span class="link-text">chọn từ thiết bị</span></span>
+          <span class="file-note">JPG, PNG, WEBP · tối đa 20 MB và 16 MP mỗi ảnh</span>
+        </label>
+
+        <div id="queue-header" class="queue-header" hidden>
+          <div>
+            <h2>Ảnh của bạn <span id="image-count" class="count"></span></h2>
+            <p>Tô lên chữ hoặc vết xước muốn xóa trước khi phục chế.</p>
+          </div>
+          <button id="clear-all" class="text-button" type="button">Xóa danh sách</button>
+        </div>
+        <div id="image-list" class="image-list"></div>
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+        <button id="restore-all" class="button button-primary" type="button" disabled>
+          <span>Phục chế ảnh</span>
+          <span aria-hidden="true">↗</span>
+        </button>
+        <p class="batch-note">Ảnh được xử lý song song theo nhóm nhỏ. Mỗi kết quả tải riêng, giữ tên gốc và xuất JPEG 1920 × 1080.</p>
+        <p class="batch-note">Ảnh đen trắng không tự được tô màu; chữ và vết xước cần được tô vùng trước khi xử lý.</p>
+      </section>
+
+      <section class="steps" aria-label="Cách sử dụng">
+        <article><span class="step-number">01</span><h3>Chọn ảnh</h3><p>Tải lên một hoặc nhiều ảnh cần phục chế.</p></article>
+        <article><span class="step-number">02</span><h3>Tô vùng hư hại</h3><p>Đánh dấu chữ hoặc vết xước cần xóa để tránh ảnh hưởng chi tiết khác.</p></article>
+        <article><span class="step-number">03</span><h3>Tải ảnh mới</h3><p>Nhận từng ảnh JPEG Full HD với tên tệp tương ứng ảnh gốc.</p></article>
+      </section>
+    </main>
+
+    <footer><span>Hồi Ảnh</span><span>Không lưu trữ ảnh · Không cần tài khoản</span></footer>
+    <template id="image-card-template">
+      <article class="image-card">
+        <div class="preview-wrap">
+          <img class="preview-image" alt="">
+          <canvas class="mask-canvas" aria-label="Tô vùng chữ hoặc vết xước muốn xóa"></canvas>
+          <span class="brush-hint">Tô lên vùng cần xóa</span>
+        </div>
+        <div class="card-details">
+          <div class="file-info"><strong class="file-name"></strong><span class="file-size"></span></div>
+          <div class="card-actions">
+            <label class="remove-toggle"><input class="remove-checkbox" type="checkbox" checked> Xóa vùng tô</label>
+            <input class="brush-size" type="range" min="8" max="60" value="28" aria-label="Kích thước cọ">
+            <button class="erase-mask text-button" type="button">Xóa nét tô</button>
+          </div>
+          <div class="result-row" hidden>
+            <span class="result-message"></span>
+            <a class="download-link" download>Tải JPEG</a>
+          </div>
+        </div>
+      </article>
+    </template>
+    <script src="./app.js" defer></script>
+  </body>
+</html>

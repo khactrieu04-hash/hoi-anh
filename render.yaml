@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: hoi-anh-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: gunicorn --chdir backend --workers 1 --threads 2 --timeout 120 app:app
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: ALLOWED_ORIGINS
+        value: https://*.github.io,http://localhost:8000,http://127.0.0.1:8000
