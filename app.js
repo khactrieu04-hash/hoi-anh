@@ -14,7 +14,9 @@ const entries = [];
 const maxImagesPerRun = 2;
 let isProcessing = false;
 
-apiInput.value = localStorage.getItem("restoration-api-url") || "";
+const DEFAULT_API_URL = "https://hoi-anh-api.onrender.com";
+
+apiInput.value = localStorage.getItem("restoration-api-url") || DEFAULT_API_URL;
 
 saveApiButton.addEventListener("click", () => {
   const value = apiInput.value.trim().replace(/\/+$/, "");
@@ -22,9 +24,15 @@ saveApiButton.addEventListener("click", () => {
     showStatus("Địa chỉ dịch vụ cần bắt đầu bằng https:// hoặc http://.", true);
     return;
   }
+  if (!value) {
+    localStorage.removeItem("restoration-api-url");
+    apiInput.value = DEFAULT_API_URL;
+    showStatus("Đã khôi phục địa chỉ dịch vụ mặc định.");
+    return;
+  }
   apiInput.value = value;
   localStorage.setItem("restoration-api-url", value);
-  showStatus(value ? "Đã lưu địa chỉ dịch vụ trong trình duyệt." : "Đã xóa địa chỉ dịch vụ đã lưu.");
+  showStatus("Đã lưu địa chỉ dịch vụ trong trình duyệt.");
 });
 
 fileInput.addEventListener("change", (event) => {
