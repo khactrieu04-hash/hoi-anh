@@ -264,8 +264,14 @@ h1 em {
 .status { min-height: 20px; margin-top: 12px; color: var(--muted); font-size: 11px; }
 .status.error { color: #a64e43; }
 
+.action-buttons {
+  display: flex;
+  gap: 10px;
+}
+
 .button-primary {
   width: 100%;
+  flex: 1;
   height: 46px;
   padding: 0 18px;
   justify-content: space-between;
@@ -275,6 +281,18 @@ h1 em {
 }
 
 .button-primary:hover:not(:disabled) { background: var(--green-dark); }
+
+.button-download-all {
+  height: 46px;
+  min-width: 170px;
+  padding: 0 18px;
+  justify-content: space-between;
+  border-color: var(--green);
+  color: var(--green);
+  font-size: 12px;
+}
+
+.button-download-all:hover:not(:disabled) { background: #f0f4ee; }
 .batch-note { margin: 10px 0 0; color: #94988f; font-size: 9px; line-height: 1.6; text-align: center; }
 
 .steps {
@@ -305,6 +323,8 @@ footer span:first-child { color: var(--ink); font-weight: 600; }
   .intro { padding: 52px 0 30px; }
   .workspace { padding: 16px; }
   .drop-zone { min-height: 170px; }
+  .action-buttons { flex-direction: column; }
+  .button-download-all { width: 100%; }
   .steps { gap: 14px; padding: 35px 2px 40px; }
   .steps p { font-size: 9px; }
   footer { padding: 16px 20px; }

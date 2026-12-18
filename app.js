@@ -7,6 +7,7 @@ const queueHeader = document.querySelector("#queue-header");
 const imageCount = document.querySelector("#image-count");
 const clearAllButton = document.querySelector("#clear-all");
 const restoreButton = document.querySelector("#restore-all");
+const downloadAllButton = document.querySelector("#download-all");
 const statusMessage = document.querySelector("#status");
 const cardTemplate = document.querySelector("#image-card-template");
 
@@ -57,6 +58,7 @@ for (const eventName of ["dragleave", "drop"]) {
 dropZone.addEventListener("drop", (event) => addFiles(event.dataTransfer.files));
 clearAllButton.addEventListener("click", clearAll);
 restoreButton.addEventListener("click", processImages);
+downloadAllButton.addEventListener("click", downloadAll);
 
 function showStatus(message, isError = false) {
   statusMessage.textContent = message;
@@ -184,10 +186,15 @@ function drawStroke(from, to, context, brushWidth) {
 
 function updateQueue() {
   const count = entries.length;
+  const completedCount = entries.filter((entry) => Boolean(entry.resultUrl)).length;
   queueHeader.hidden = count === 0;
   imageCount.textContent = count ? `(${count})` : "";
   restoreButton.disabled = count === 0 || isProcessing;
   restoreButton.querySelector("span:first-child").textContent = isProcessing ? "Đang phục chế..." : "Phục chế ảnh";
+  downloadAllButton.hidden = completedCount === 0;
+  downloadAllButton.disabled = isProcessing || completedCount === 0;
+  downloadAllButton.querySelector("span:first-child").textContent =
+    completedCount > 1 ? `Tải tất cả (${completedCount})` : "Tải tất cả";
 }
 
 function clearAll() {
@@ -225,9 +232,31 @@ async function restoreOne(entry) {
   }
 
   const blob = await response.blob();
+  if (entry.resultUrl) URL.revokeObjectURL(entry.resultUrl);
   entry.resultUrl = URL.createObjectURL(blob);
   const filename = `${entry.file.name.replace(/\.[^.]+$/, "") || "restored-image"}.jpg`;
+  entry.resultFilename = filename;
   entry.setResult("Đã phục chế xong", "success", entry.resultUrl, filename);
+}
+
+async function downloadAll() {
+  if (isProcessing) return;
+  const completed = entries.filter((entry) => Boolean(entry.resultUrl));
+  if (!completed.length) return;
+
+  for (let index = 0; index < completed.length; index += 1) {
+    const entry = completed[index];
+    const link = document.createElement("a");
+    link.href = entry.resultUrl;
+    link.download = entry.resultFilename || `${entry.file.name.replace(/\.[^.]+$/, "") || "restored-image"}.jpg`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    if (index < completed.length - 1) {
+      await new Promise((resolve) => setTimeout(resolve, 180));
+    }
+  }
+  showStatus(`Đã bắt đầu tải ${completed.length} ảnh.`);
 }
 
 async function processImages() {
@@ -259,6 +288,11 @@ async function processImages() {
         completed += 1;
       } catch (error) {
         failed += 1;
+        if (entry.resultUrl) {
+          URL.revokeObjectURL(entry.resultUrl);
+          entry.resultUrl = null;
+          entry.resultFilename = "";
+        }
         entry.setResult(error.message || "Không thể xử lý ảnh.", "error", null, "");
       }
       showStatus(`Đã xử lý ${completed + failed}/${entries.length} ảnh.`);
@@ -268,5 +302,9 @@ async function processImages() {
   await Promise.all(Array.from({ length: Math.min(maxImagesPerRun, entries.length) }, worker));
   isProcessing = false;
   updateQueue();
-  showStatus(failed ? `Hoàn tất: ${completed} ảnh thành công, ${failed} ảnh gặp lỗi.` : `Hoàn tất ${completed} ảnh. Tải từng ảnh ở nút bên dưới.`);
+  showStatus(
+    failed
+      ? `Hoàn tất: ${completed} ảnh thành công, ${failed} ảnh gặp lỗi.`
+      : `Hoàn tất ${completed} ảnh. Bạn có thể tải từng ảnh hoặc bấm Tải tất cả.`,
+  );
 }

@@ -51,10 +51,16 @@
         </div>
         <div id="image-list" class="image-list"></div>
         <div id="status" class="status" role="status" aria-live="polite"></div>
-        <button id="restore-all" class="button button-primary" type="button" disabled>
-          <span>Phục chế ảnh</span>
-          <span aria-hidden="true">↗</span>
-        </button>
+        <div class="action-buttons">
+          <button id="restore-all" class="button button-primary" type="button" disabled>
+            <span>Phục chế ảnh</span>
+            <span aria-hidden="true">↗</span>
+          </button>
+          <button id="download-all" class="button button-outline button-download-all" type="button" hidden>
+            <span>Tải tất cả</span>
+            <span aria-hidden="true">↓</span>
+          </button>
+        </div>
         <p class="batch-note">Ảnh được xử lý song song theo nhóm nhỏ. Mỗi kết quả tải riêng, giữ tên gốc và xuất JPEG 1920 × 1080.</p>
         <p class="batch-note">Ảnh đen trắng không tự được tô màu; chữ và vết xước cần được tô vùng trước khi xử lý.</p>
       </section>
